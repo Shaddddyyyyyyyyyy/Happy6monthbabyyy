@@ -17,7 +17,7 @@ body {
 
 h1 {
   margin-top: 60px;
-  font-size: 2.7em;
+  font-size: clamp(1.8em, 5vw, 2.7em);
 }
 
 p {
@@ -126,8 +126,6 @@ footer {
 </div>
 <footer>I LOVE YOUU SO SO MUCH BABYYYYY 🥹💖</footer>
 
-
-
 <!-- MODAL -->
 <div class="modal" id="modal">
   <div class="modal-content">
@@ -136,16 +134,41 @@ footer {
   </div>
 </div>
 
-<!-- SOUND -->
-<audio id="loveSound">
+<!-- BACKGROUND MUSIC -->
+<audio id="loveSound" loop>
   <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_4c6d8c9fcb.mp3" type="audio/mpeg">
+  Your browser does not support the audio element.
 </audio>
 
 <script>
+/* BACKGROUND MUSIC */
+const sound = document.getElementById("loveSound");
+
+// Try autoplay, fallback if blocked
+function playMusic() {
+  sound.volume = 0;
+  sound.play().then(() => {
+    let vol = 0;
+    const fadeIn = setInterval(() => {
+      if (vol < 1) {
+        vol += 0.01;
+        sound.volume = vol;
+      } else {
+        clearInterval(fadeIn);
+      }
+    }, 30);
+  }).catch(err => {
+    console.log("Autoplay blocked, will play on first click.");
+  });
+}
+
+// Play music on first user interaction if autoplay blocked
+document.body.addEventListener("click", playMusic, { once: true });
+document.body.addEventListener("touchstart", playMusic, { once: true });
+
 /* MODAL */
 const modal = document.getElementById("modal");
 const openBtn = document.getElementById("openSurprise");
-const sound = document.getElementById("loveSound");
 const typingText = document.getElementById("typingText");
 
 const message = "Will you marry me one day babyyy and be mine forever and in every lifetime ?🥹💕\n\nWill you keep loving me forever?";
@@ -155,7 +178,8 @@ openBtn.addEventListener("touchstart", openModal);
 
 function openModal() {
   modal.classList.add("show");
-  sound.play();
+  // play music if not already playing
+  if (sound.paused) playMusic();
   startTyping();
 }
 
@@ -184,16 +208,27 @@ function createHeart() {
 setInterval(createHeart, 400);
 
 /* COUNTDOWN — CHANGE THIS DATE 💕 */
-const startDate = new Date("2025-07-08"); // <-- CHANGE to your anniversary start date
+const startDate = new Date("2025-07-08");
 const countdownEl = document.getElementById("countdown");
 
 function updateCountdown() {
   const now = new Date();
   const diff = now - startDate;
+
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  countdownEl.innerHTML = `💞 ${days} days of loving you`;
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+  countdownEl.innerHTML = `💞 ${days} days ${hours}h ${minutes}m ${seconds}s of loving you`;
 }
+
+// Initial call
 updateCountdown();
+
+// Update countdown every second
+setInterval(updateCountdown, 1000);
+
 
 /* YES BUTTON */
 document.getElementById("yesBtn").addEventListener("click", () => {
